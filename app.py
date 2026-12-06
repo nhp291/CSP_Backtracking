@@ -25,9 +25,10 @@ from csp import (
     MapColoringCSP,
 )
 from map_data import (
-    DATA_PROVENANCE,
+    AUSTRALIA_SCOPE,
     REGION_SCOPES,
     MapDataset,
+    get_provenance,
     load_vietnam_map,
 )
 from validator import ValidationResult, validate_solution
@@ -279,7 +280,7 @@ with st.sidebar:
         "Phạm vi bản đồ",
         options=scope_options,
         index=0,
-        help="Mặc định dùng toàn bộ 34 ĐVHC cấp tỉnh sau sắp xếp 2025. Có thể chọn khu vực con để xem nghiệm với 3 màu.",
+        help="Mặc định dùng toàn bộ 34 ĐVHC cấp tỉnh Việt Nam (2025). Có thể chọn khu vực con hoặc Úc (7 bang).",
     )
 
     color_mode = st.radio(
@@ -294,6 +295,7 @@ with st.sidebar:
     algo_options = {
         "Backtracking cơ bản (Theo bậc giảm dần - Degree)": "basic_degree",
         "Backtracking cơ bản (Theo thứ tự A-Z)": "basic_alpha",
+        "Backtracking cơ bản (Thứ tự gây quay lui - minh họa Backtrack)": "demo_backtrack",
         "Backtracking nâng cao (MRV + Forward Checking)": "mrv_fc",
     }
     selected_algo_label = st.selectbox(
@@ -320,11 +322,12 @@ with st.sidebar:
     )
 
     st.divider()
-    with st.expander("📚 Nguồn dữ liệu bản đồ (Post-2025)", expanded=True):
-        st.caption(f"**Cơ sở:** {DATA_PROVENANCE['legal_basis']}")
-        st.caption(f"**Nguồn:** {DATA_PROVENANCE['source_name']}")
-        st.caption(f"**Phiên bản:** {DATA_PROVENANCE['version']}")
-        st.caption(f"**Giấy phép:** {DATA_PROVENANCE['license']}")
+    prov_info = get_provenance(selected_scope)
+    with st.expander("📚 Nguồn dữ liệu bản đồ", expanded=False):
+        st.caption(f"**Cơ sở:** {prov_info['legal_basis']}")
+        st.caption(f"**Nguồn:** {prov_info['source_name']}")
+        st.caption(f"**Phiên bản:** {prov_info['version']}")
+        st.caption(f"**Giấy phép:** {prov_info['license']}")
 
 
 # =========================
@@ -345,17 +348,26 @@ st.session_state["current_step_idx"] = current_idx
 # =========================
 # A. TIÊU ĐỀ
 # =========================
+is_au = selected_scope == AUSTRALIA_SCOPE
 col_logo, col_title = st.columns([1, 9], vertical_alignment="center")
 with col_logo:
     if LOGO_PATH.exists():
         st.image(str(LOGO_PATH), width=78)
 with col_title:
-    st.markdown('<div class="main-title">VIETNAM MAP COLORING</div>', unsafe_allow_html=True)
-    st.markdown(
-        '<div class="sub-title">Constraint Satisfaction Problem &amp; Backtracking — '
-        "Bản đồ hành chính Việt Nam 34 tỉnh/thành phố (sau sắp xếp 2025)</div>",
-        unsafe_allow_html=True,
-    )
+    if is_au:
+        st.markdown('<div class="main-title">AUSTRALIA MAP COLORING</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="sub-title">Constraint Satisfaction Problem &amp; Backtracking — '
+            "Bản đồ nước Úc 7 bang/lãnh thổ (WA, NT, SA, Q, NSW, V, T)</div>",
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown('<div class="main-title">VIETNAM MAP COLORING</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="sub-title">Constraint Satisfaction Problem &amp; Backtracking — '
+            "Bản đồ hành chính Việt Nam 34 tỉnh/thành phố (sau sắp xếp 2025)</div>",
+            unsafe_allow_html=True,
+        )
 
 if dataset.warnings:
     for w in dataset.warnings:
@@ -439,7 +451,7 @@ else:
 col_map, col_info = st.columns([1.55, 1.0], gap="medium")
 
 with col_map:
-    st.subheader("🗺️ Bản đồ Việt Nam (Tô màu CSP)")
+    st.subheader(f"🗺️ Bản đồ {dataset.country_label} (Tô màu CSP)")
     active_colors = DEFAULT_COLORS if color_mode.startswith("3 màu") else EXTENDED_COLORS
     st.markdown(render_legend_html(active_colors), unsafe_allow_html=True)
 
@@ -460,7 +472,8 @@ with col_info:
     summary = csp.get_summary(current_assignment)
 
     m1, m2 = st.columns(2)
-    m1.metric("Số lượng biến |X|", f"{summary['num_variables']} tỉnh/thành")
+    unit_label = "bang/vùng" if is_au else "tỉnh/thành"
+    m1.metric("Số lượng biến |X|", f"{summary['num_variables']} {unit_label}")
     m2.metric("Số màu miền |D|", f"{summary['domain_size']} màu")
 
     m3, m4 = st.columns(2)
