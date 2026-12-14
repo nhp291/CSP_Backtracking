@@ -1,6 +1,6 @@
 <div align="center">
   <img src="assets/logo.png" alt="Vietnam Map Coloring Logo" width="110" />
-  <h1>VIETNAM MAP COLORING</h1>
+  <h1>MAP COLORING</h1>
   <h3>Constraint Satisfaction Problem (CSP), Backtracking &amp; Constraint Propagation</h3>
 
   <p>
@@ -11,11 +11,6 @@
     <img src="https://img.shields.io/badge/HCMUTE-Artificial%20Intelligence-0F172A" alt="HCMUTE AI" />
   </p>
 
-  <p>
-    Dự án minh họa trực quan môn <b>Trí tuệ nhân tạo (HCMUTE)</b> cho 2 nội dung trọng tâm:<br />
-    <b>Phần 4:</b> Definition of a Constraint Satisfaction Problem (CSP) &amp; Backtracking<br />
-    <b>Phần 5:</b> Constraint Propagation (Forward Checking, AC-3 &amp; MAC)
-  </p>
 </div>
 
 ---
@@ -30,7 +25,6 @@
 6. [Kết quả Benchmark thực nghiệm](#6-kết-quả-benchmark-thực-nghiệm)
 7. [Nguồn dữ liệu bản đồ & Kiểm định](#7-nguồn-dữ-liệu-bản-đồ--kiểm-định)
 8. [Hướng dẫn cài đặt & Chạy ứng dụng](#8-hướng-dẫn-cài-đặt--chạy-ứng-dụng)
-9. [Gợi ý kịch bản thuyết trình trên lớp](#9-gợi-ý-kịch-bản-thuyết-trình-trên-lớp)
 
 ---
 
@@ -200,14 +194,3 @@ streamlit run app.py
 Sau khi chạy, trình duyệt sẽ tự động mở giao diện tại `http://localhost:8501`.
 
 ---
-
-## 9. Gợi ý kịch bản thuyết trình trên lớp
-
-1. **Giới thiệu Phần 4 (CSP & Backtracking):**
-   - Chọn bản đồ **Úc (7 bang)** với **3 màu**, tắt MRV/Degree và bật *Thứ tự gây quay lui (Demo Backtrack)* → bấm `Step` từng bước để minh họa trực tiếp cơ chế `Trying → Accepted → Rejected → Backtrack`.
-2. **Mở rộng sang Việt Nam & Định lý 4 màu:**
-   - Chuyển sang **Toàn quốc (34 tỉnh/thành)** với **4 màu** → bấm `Start` và `Validate` để chứng minh lời giải `VALID` 58/58 cặp giáp ranh.
-3. **Minh họa sức mạnh Phần 5 (Constraint Propagation & Benchmark):**
-   - Đổi sang **3 màu** trên **Toàn quốc (34 tỉnh/thành)**, mở tab **📊 So sánh hiệu năng (Benchmark)** và bấm **🚀 Chạy So sánh hiệu năng**:
-     - Chỉ ra sự đối lập rõ rệt giữa `Pure Backtracking` (chạm giới hạn dừng 50,000 bước) và `MAC (AC-3) + MRV + Degree + LCV` (chứng minh vô nghiệm chỉ trong 9 bước gán, < 1 ms).
-     - Chuyển lại **4 màu** và bấm chạy Benchmark lần 2 để thấy độ giảm quay lui tuần tự: `205 → 94 → 3 → 0`.
